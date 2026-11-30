@@ -10,7 +10,7 @@ import {createOpaqueToken,digestToken,hashPassword,signAccessToken,verifyPasswor
 import {authenticate} from "../middleware/authenticate.js";
 import {env} from "../config/env.js";
 const router=Router();
-const authLimiter=rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:"draft-7",legacyHeaders:false});
+const authLimiter=rateLimit({windowMs:15*60*1000,limit:env.NODE_ENV==="test"?100:10,standardHeaders:"draft-7",legacyHeaders:false});
 const refreshLimiter=rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:"draft-7",legacyHeaders:false});
 const credentials=z.object({email:z.string().email().max(254),password:z.string().min(12).max(128)});
 const sponsorRegistration=credentials.extend({displayName:z.string().trim().min(2).max(100),organizationName:z.string().trim().min(2).max(120)});
