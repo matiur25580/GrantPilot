@@ -39,3 +39,15 @@ npm run build
 Milestone 1 does not implement authentication, tenant authorization, applicant accounts, grant applications, reviewer decisions, award accounting, or payment execution. Those belong to later milestones. The health endpoint reports database connectivity but does not expose credentials or database details. Never trust a client-supplied tenant identifier; tenant context must be derived from authenticated membership when Milestone 2 is implemented.
 
 GrantPilot does not determine eligibility autonomously, make grant decisions, or transfer funds.
+
+## Milestone 2 — Identity and tenant access
+
+- Sponsor registration creates an organization owner workspace; applicant registration creates a separate applicant identity without sponsor membership.
+- Passwords use bcrypt hashing. Access JWTs validate issuer, audience and expiry. Refresh tokens are opaque, stored as SHA-256 digests, rotated atomically, and revocable by session or account.
+- Refresh credentials are delivered in HttpOnly cookies; cookie endpoints validate the configured client Origin. Production requires a non-default `JWT_ACCESS_SECRET` and uses Secure cookies.
+- Organization access is resolved from the authenticated user and active database membership. Client-supplied organization IDs and role claims are never treated as authorization proof.
+- Organization roles: owner, program administrator, grants officer, reviewer, finance officer and auditor. Applicant accounts are not sponsor tenant members.
+- The final active owner cannot be removed. Program administrators cannot assign finance permissions; only owners can manage memberships.
+- Local development: configure `JWT_ACCESS_SECRET`, `JWT_ISSUER` and `JWT_AUDIENCE` in `.env`, then run the setup commands above.
+
+CI runs MongoDB-backed identity integration tests in addition to typecheck, unit tests and builds. This milestone does not implement email invitations, SSO, MFA, program/application workflows, autonomous eligibility decisions, grant awards or payment execution.
