@@ -26,12 +26,14 @@ router.post("/register",authLimiter,async(req,res,next)=>{try{
  const parsed=sponsorRegistration.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:{code:"VALIDATION_ERROR",message:"Invalid registration details"}});
  const email=parsed.data.email.toLowerCase();if(await User.exists({email}))return res.status(409).json({error:{code:"CONFLICT",message:"An account with this email already exists"}});
  const user=await User.create({email,displayName:parsed.data.displayName,passwordHash:await hashPassword(parsed.data.password),accountType:"sponsor"});
- const slug=(parsed.data.organizationName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"workspace")+"-"+randomBytes(3).toString("hex");
- let org:Awaited<ReturnType<typeof Organization.create>>|null=null;
- try{org=await Organization.create({name:parsed.data.organizationName,slug});await Membership.create({userId:user._id,organizationId:org._id,role:"owner",status:"active"});}
- catch(error){await User.deleteOne({_id:user._id});if(org)await Organization.deleteOne({_id:org._id});throw error;}
+ const organizationName=parsed.data.organizationName;
+ const slug=(organizationName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"workspace")+"-"+randomBytes(3).toString("hex");
+ let organizationId:string|undefined;
+ try{const organization=await Organization.create({name:organizationName,slug});organizationId=organization._id.toString();await Membership.create({userId:user._id,organizationId:organization._id,role:"owner",status:"active"});}
+ catch(error){await User.deleteOne({_id:user._id});if(organizationId)await Organization.deleteOne({_id:organizationId});throw error;}
+ if(!organizationId)throw new Error("Organization setup failed");
  const refresh=await issueSession(user._id);setCookie(res,refresh);
- res.status(201).json({accessToken:signAccessToken(user._id.toString(),user.email),user:safeUser(user),organization:{id:org._id.toString(),name:org.name,slug:org.slug,role:"owner"}});
+ res.status(201).json({accessToken:signAccessToken(user._id.toString(),user.email),user:safeUser(user),organization:{id:organizationId,name:organizationName,slug,role:"owner"}});
  }catch(e){next(e);}});
 router.post("/applicant/register",authLimiter,async(req,res,next)=>{try{
  const parsed=applicantRegistration.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:{code:"VALIDATION_ERROR",message:"Invalid registration details"}});
