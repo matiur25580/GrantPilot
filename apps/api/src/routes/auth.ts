@@ -50,11 +50,12 @@ router.post("/refresh",refreshLimiter,requireTrustedOrigin,async(req,res,next)=>
  const token=readCookie(req);if(!token)return res.status(401).json({error:{code:"UNAUTHENTICATED",message:"Refresh session unavailable"}});
  const hash=digestToken(token);const session=await RefreshSession.findOne({tokenHash:hash});
  if(!session)return res.status(401).json({error:{code:"UNAUTHENTICATED",message:"Refresh session unavailable"}});
- if(session.revokedAt){await RefreshSession.updateMany({familyId:session.familyId},{revokedAt:new Date()});clearCookie(res);return res.status(401).json({error:{code:"SESSION_REVOKED",message:"Refresh session is no longer valid"}});}
+ if(session.revokedAt){if(session.replacedByTokenHash)await RefreshSession.updateMany({familyId:session.familyId},{revokedAt:new Date()});clearCookie(res);return res.status(401).json({error:{code:"SESSION_REVOKED",message:"Refresh session is no longer valid"}});}
  if(session.expiresAt.getTime()<=Date.now()){session.revokedAt=new Date();await session.save();clearCookie(res);return res.status(401).json({error:{code:"SESSION_EXPIRED",message:"Refresh session expired"}});}
  const user=await User.findOne({_id:session.userId,status:"active"});if(!user){session.revokedAt=new Date();await session.save();clearCookie(res);return res.status(401).json({error:{code:"UNAUTHENTICATED",message:"Refresh session unavailable"}});}
- const nextToken=createOpaqueToken();const nextHash=digestToken(nextToken);
- session.revokedAt=new Date();session.replacedByTokenHash=nextHash;await session.save();
+ const nextToken=createOpaqueToken();const nextHash=digestToken(nextToken);const now=new Date();
+ const rotated=await RefreshSession.findOneAndUpdate({_id:session._id,revokedAt:null,expiresAt:{$gt:now}},{$set:{revokedAt:now,replacedByTokenHash:nextHash}},{new:true});
+ if(!rotated){const raced=await RefreshSession.findById(session._id);if(raced?.replacedByTokenHash)await RefreshSession.updateMany({familyId:session.familyId},{revokedAt:new Date()});clearCookie(res);return res.status(401).json({error:{code:"SESSION_REVOKED",message:"Refresh session is no longer valid"}});}
  await RefreshSession.create({userId:user._id,tokenHash:nextHash,familyId:session.familyId,expiresAt:new Date(Date.now()+7*24*60*60*1000)});
  setCookie(res,nextToken);res.json({accessToken:signAccessToken(user._id.toString(),user.email)});
  }catch(e){next(e);}});
