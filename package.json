@@ -1,0 +1,19 @@
+{
+  "name": "grantpilot",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["apps/api", "apps/web"],
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm --workspace @grantpilot/api run dev",
+    "dev:web": "npm --workspace @grantpilot/web run dev",
+    "build": "npm run build --workspace @grantpilot/api && npm run build --workspace @grantpilot/web",
+    "typecheck": "npm run typecheck --workspace @grantpilot/api && npm run typecheck --workspace @grantpilot/web",
+    "test": "npm run test --workspace @grantpilot/api",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}
