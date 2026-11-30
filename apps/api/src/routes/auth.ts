@@ -42,7 +42,7 @@ router.post("/login",authLimiter,async(req,res,next)=>{try{
  const parsed=credentials.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:{code:"VALIDATION_ERROR",message:"Invalid credentials"}});
  const user=await User.findOne({email:parsed.data.email.toLowerCase(),status:"active"}).select("+passwordHash email displayName accountType");
  if(!user||!(await verifyPassword(parsed.data.password,user.passwordHash)))return res.status(401).json({error:{code:"INVALID_CREDENTIALS",message:"Email or password is incorrect"}});
- const memberships=user.accountType==="sponsor"?await Membership.find({userId:user._id,status:"active"}).populate("organizationId","name slug status"): [];
+ const memberships=user.accountType==="sponsor"?await Membership.find({userId:user._id,status:"active"}).populate({path:"organizationId",select:"name slug status",match:{status:"active"}}): [];
  const refresh=await issueSession(user._id);setCookie(res,refresh);
  res.json({accessToken:signAccessToken(user._id.toString(),user.email),user:safeUser(user),memberships:memberships.filter(m=>m.organizationId&&typeof m.organizationId==="object"&&"name" in m.organizationId).map(m=>({id:(m.organizationId as unknown as {_id:{toString():string};name:string;slug:string})._id.toString(),name:(m.organizationId as unknown as {name:string}).name,slug:(m.organizationId as unknown as {slug:string}).slug,role:m.role}))});
  }catch(e){next(e);}});
