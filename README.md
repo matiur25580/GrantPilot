@@ -51,3 +51,14 @@ GrantPilot does not determine eligibility autonomously, make grant decisions, or
 - Local development: configure `JWT_ACCESS_SECRET`, `JWT_ISSUER` and `JWT_AUDIENCE` in `.env`, then run the setup commands above.
 
 CI runs MongoDB-backed identity integration tests in addition to typecheck, unit tests and builds. This milestone does not implement email invitations, SSO, MFA, program/application workflows, autonomous eligibility decisions, grant awards or payment execution.
+
+## Milestone 3 — Funding programs and opportunities
+
+- Sponsor organizations can create tenant-scoped grant programs and funding opportunities with unique organization-level codes.
+- Opportunities include award ranges, currency, opening/closing windows, and explicit structured eligibility questions.
+- Draft/published/closed/archived transitions are validated; published opportunities cannot be edited in place.
+- Only currently open, published calls appear in the public applicant opportunity catalogue.
+- Organization access is resolved from authenticated membership. Owners, program administrators and grants officers can manage funding records; reviewers and auditors are read-only.
+- Eligibility questions are descriptive inputs only. GrantPilot does not infer eligibility, score applicants, approve awards or execute payments.
+
+See [Milestone 3 API and lifecycle documentation](docs/milestone-3-funding-programs.md). Applicant submissions and versioned application forms are a later milestone.

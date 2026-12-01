@@ -6,6 +6,7 @@ import { healthRouter } from "./routes/health.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import {authRouter} from "./routes/auth.js";
 import {organizationsRouter} from "./routes/organizations.js";
+import {fundingRouter,publicOpportunitiesRouter} from "./routes/funding.js";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -16,5 +17,7 @@ app.get("/api/v1", (_req, res) => res.json({ name: "GrantPilot API", version: "1
 app.use("/api/v1/health", healthRouter);
 app.use("/api/v1/auth",authRouter);
 app.use("/api/v1/organizations",organizationsRouter);
+app.use("/api/v1/organizations",fundingRouter);
+app.use("/api/v1/opportunities",publicOpportunitiesRouter);
 app.use(notFound);
 app.use(errorHandler);
