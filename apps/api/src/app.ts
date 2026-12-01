@@ -7,6 +7,7 @@ import { errorHandler, notFound } from "./middleware/errors.js";
 import {authRouter} from "./routes/auth.js";
 import {organizationsRouter} from "./routes/organizations.js";
 import {fundingRouter,publicOpportunitiesRouter} from "./routes/funding.js";
+import {applicationsRouter} from "./routes/applications.js";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -18,6 +19,7 @@ app.use("/api/v1/health", healthRouter);
 app.use("/api/v1/auth",authRouter);
 app.use("/api/v1/organizations",organizationsRouter);
 app.use("/api/v1/organizations",fundingRouter);
+app.use("/api/v1/applications",applicationsRouter);
 app.use("/api/v1/opportunities",publicOpportunitiesRouter);
 app.use(notFound);
 app.use(errorHandler);

@@ -62,3 +62,15 @@ CI runs MongoDB-backed identity integration tests in addition to typecheck, unit
 - Eligibility questions are descriptive inputs only. GrantPilot does not infer eligibility, score applicants, approve awards or execute payments.
 
 See [Milestone 3 API and lifecycle documentation](docs/milestone-3-funding-programs.md). Applicant submissions and versioned application forms are a later milestone.
+
+
+## Milestone 4 — Applicant application intake
+
+- Applicant accounts can browse currently open published opportunities and create one application per applicant/opportunity.
+- Starting an application snapshots the published opportunity's eligibility prompts and sponsor/program labels so later catalogue changes do not rewrite the applicant's form.
+- Applicants can save draft responses, resume their own drafts, and submit only while the opportunity is accepting applications.
+- Server-side validation checks required prompts and response types/options. Submitted applications are locked against applicant edits.
+- Every application read/write is scoped to the authenticated applicant identity; sponsor membership IDs and client-supplied applicant IDs are not accepted.
+- Submission is an intake event only. It does not make an eligibility decision, assign reviewers, score applications, approve awards, or execute payments.
+
+See [Milestone 4 applicant intake documentation](docs/milestone-4-applicant-intake.md).
