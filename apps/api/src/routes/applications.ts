@@ -2,7 +2,6 @@ import {Router} from "express";
 import {Types} from "mongoose";
 import {z} from "zod";
 import {authenticate} from "../middleware/authenticate.js";
-import {User} from "../models/User.js";
 import {Application} from "../models/Application.js";
 import {FundingOpportunity} from "../models/FundingOpportunity.js";
 
@@ -50,7 +49,7 @@ applicationsRouter.patch("/:applicationId",async(req,res,next)=>{try{
  const application=await Application.findOne({_id:req.params.applicationId,applicantId:req.actor!.id});
  if(!application)return res.status(404).json({error:{code:"NOT_FOUND",message:"Application not found"}});
  if(application.status!=="draft")return res.status(409).json({error:{code:"APPLICATION_LOCKED",message:"Submitted applications cannot be edited"}});
- const issue=validateResponses(application.opportunitySnapshot.eligibilityCriteria as any,parsed.data.responses,false);
+ const issue=validateResponses(application.opportunitySnapshot?.eligibilityCriteria as any ?? [],parsed.data.responses,false);
  if(issue)return res.status(400).json({error:{code:"INVALID_RESPONSE",message:issue}});
  application.responses=parsed.data.responses;await application.save();
  res.json({application});
@@ -61,7 +60,7 @@ applicationsRouter.post("/:applicationId/submit",async(req,res,next)=>{try{
  const application=await Application.findOne({_id:req.params.applicationId,applicantId:req.actor!.id});
  if(!application)return res.status(404).json({error:{code:"NOT_FOUND",message:"Application not found"}});
  if(application.status!=="draft")return res.status(409).json({error:{code:"APPLICATION_LOCKED",message:"This application has already been submitted"}});
- const issue=validateResponses(application.opportunitySnapshot.eligibilityCriteria as any,(application.responses||{}) as Record<string,unknown>,true);
+ const issue=validateResponses(application.opportunitySnapshot?.eligibilityCriteria as any ?? [],(application.responses||{}) as Record<string,unknown>,true);
  if(issue)return res.status(400).json({error:{code:"INCOMPLETE_APPLICATION",message:issue}});
  const opportunity=await FundingOpportunity.findOne({_id:application.opportunityId,status:"published",opensAt:{$lte:new Date()},closesAt:{$gt:new Date()}}).select("_id");
  if(!opportunity)return res.status(409).json({error:{code:"APPLICATION_WINDOW_CLOSED",message:"The opportunity is no longer accepting submissions"}});
