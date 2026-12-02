@@ -65,3 +65,14 @@ See [Milestone 5 application review](docs/milestone-5-application-review.md).
 Authorized sponsor decision-makers can record one immutable governance outcome after a completed reviewer evaluation: selected for award, declined, waitlisted, or request information. Award amounts are checked against the opportunity range and use its currency. A selection is not a contract or payment instruction.
 
 See [Milestone 6 funding decision register](docs/milestone-6-funding-decisions.md).
+
+
+## Milestone 7 — Award agreements
+
+Selected funding decisions can be converted into versioned-in-practice agreement snapshots with award amount/currency, unique conditions and a sequenced milestone schedule. Grant operators issue agreements; the selected applicant account must explicitly accept before delivery reporting begins. Agreement events are retained. The workflow is not an e-signature or contract service.
+
+## Milestone 8 — Grant reporting and disbursement controls
+
+Recipients submit narrative progress, outcomes and expenditure summaries for each agreement milestone. Sponsors review reports with approve, revision-request or reject outcomes. Finance officers and owners can record disbursement authorizations only against approved reports, with milestone and total-award amount limits. Authorization is an internal governance record only: no file upload, payment processing, bank transfer or settlement is implemented.
+
+See [Milestones 7–8 award agreements and grant oversight](docs/milestones-7-8-award-agreements-grant-oversight.md).
