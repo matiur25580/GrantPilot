@@ -12,6 +12,7 @@ import {GrantDecision} from "../models/GrantDecision.js";
 import {GrantAgreement} from "../models/GrantAgreement.js";
 import {GrantReport} from "../models/GrantReport.js";
 import {DisbursementAuthorization} from "../models/DisbursementAuthorization.js";
+import {GrantCloseout} from "../models/GrantCloseout.js";
 const origin="http://localhost:5173";
 async function sponsor(email:string,organizationName:string){
  const r=await request(app).post("/api/v1/auth/register").set("Origin",origin).send({displayName:"Test Sponsor",email,password:"strong-test-password-123",organizationName});
@@ -19,8 +20,8 @@ async function sponsor(email:string,organizationName:string){
  return {token:r.body.accessToken as string,user:r.body.user as {id:string},organization:r.body.organization as {id:string},cookie};
 }
 describe("identity and tenant access",()=>{
- beforeAll(async()=>{await mongoose.connect(process.env.MONGODB_URI||"mongodb://127.0.0.1:27017/grantpilot_test");await Promise.all([User.init(),Organization.init(),Membership.init(),RefreshSession.init(),GrantProgram.init(),FundingOpportunity.init(),GrantDecision.init(),GrantAgreement.init(),GrantReport.init(),DisbursementAuthorization.init()]);});
- beforeEach(async()=>{await Promise.all([DisbursementAuthorization.deleteMany({}),GrantReport.deleteMany({}),GrantAgreement.deleteMany({}),GrantDecision.deleteMany({}),FundingOpportunity.deleteMany({}),GrantProgram.deleteMany({}),RefreshSession.deleteMany({}),Membership.deleteMany({}),Organization.deleteMany({}),User.deleteMany({})]);});
+ beforeAll(async()=>{await mongoose.connect(process.env.MONGODB_URI||"mongodb://127.0.0.1:27017/grantpilot_test");await Promise.all([User.init(),Organization.init(),Membership.init(),RefreshSession.init(),GrantProgram.init(),FundingOpportunity.init(),GrantDecision.init(),GrantAgreement.init(),GrantReport.init(),DisbursementAuthorization.init(),GrantCloseout.init()]);});
+ beforeEach(async()=>{await Promise.all([GrantCloseout.deleteMany({}),DisbursementAuthorization.deleteMany({}),GrantReport.deleteMany({}),GrantAgreement.deleteMany({}),GrantDecision.deleteMany({}),FundingOpportunity.deleteMany({}),GrantProgram.deleteMany({}),RefreshSession.deleteMany({}),Membership.deleteMany({}),Organization.deleteMany({}),User.deleteMany({})]);});
  afterAll(async()=>{await mongoose.disconnect();});
  it("registers a sponsor, creates an owner membership and never serializes password hashes",async()=>{
   const a=await sponsor("owner@example.com","Northstar Foundation");expect(a.organization.id).toBeTruthy();expect(a.user.id).toBeTruthy();
@@ -137,6 +138,40 @@ describe("identity and tenant access",()=>{
   expect(outsider.status).toBe(201);
   const denied=await request(app).post(`/api/v1/applicant/award-agreements/${agreementId}/accept`).set({Authorization:`Bearer ${outsider.body.accessToken}`}).send({accepted:true});
   expect(denied.status).toBe(409);
+ });
+
+
+ it("closes only accepted tenant agreements after every milestone report is approved",async()=>{
+  const owner=await sponsor("m9-closeout-owner@example.com","M9 Closeout Foundation");
+  const applicant=await request(app).post("/api/v1/auth/applicant/register").set("Origin",origin).send({displayName:"Closeout Recipient",email:"m9-closeout-recipient@example.com",password:"strong-applicant-password-123"});
+  expect(applicant.status).toBe(201);
+  const decision=await GrantDecision.create({organizationId:owner.organization.id,applicationId:new mongoose.Types.ObjectId(),reviewId:new mongoose.Types.ObjectId(),applicantId:applicant.body.user.id,decidedById:owner.user.id,outcome:"selected_for_award",rationale:"The proposal meets the published criteria and includes measurable delivery outcomes.",awardAmount:12000,currency:"USD",opportunitySnapshot:{title:"Community Outcomes Fund",code:"COF-2026",minimumAward:1000,maximumAward:20000},decidedAt:new Date()});
+  const base=`/api/v1/organizations/${owner.organization.id}`,headers={Authorization:`Bearer ${owner.token}`};
+  const agreement=await request(app).post(base+"/award-agreements").set(headers).send({decisionId:String(decision._id),milestones:[{key:"final_report",title:"Final outcomes report",sequence:1,dueAt:"2027-12-31T00:00:00.000Z",plannedAmount:12000}]});
+  expect(agreement.status).toBe(201);
+  const agreementId=String(agreement.body.agreement._id);
+  await request(app).post(base+`/award-agreements/${agreementId}/issue`).set(headers).expect(200);
+  const applicantHeaders={Authorization:`Bearer ${applicant.body.accessToken}`};
+  await request(app).post(`/api/v1/applicant/award-agreements/${agreementId}/accept`).set(applicantHeaders).send({accepted:true}).expect(200);
+  const closeoutBody={agreementId,finalOutcomes:"The funded programme reached all planned delivery milestones and documented measurable participant outcomes.",lessonsLearned:"Early partner onboarding and regular evidence reviews improved delivery consistency.",expenditureReconciliation:"All approved expenditure categories were reconciled against the final submitted report."};
+  const incomplete=await request(app).post(base+"/grant-closeouts").set(headers).send(closeoutBody);
+  expect(incomplete.status).toBe(409);
+  expect(incomplete.body.error.code).toBe("MILESTONE_REPORTS_INCOMPLETE");
+  const report=await request(app).post(`/api/v1/applicant/award-agreements/${agreementId}/milestones/final_report/reports`).set(applicantHeaders).send({narrative:"The final funded programme activities were completed and documented across all participating sites.",outcomes:"The project delivered the approved activities and achieved the reported outcome targets.",expenditureSummary:"The final expenditure statement reconciles the full approved award allocation."});
+  expect(report.status).toBe(201);
+  const approved=await request(app).patch(base+`/grant-reports/${report.body.report._id}/review`).set(headers).send({outcome:"approved",note:"The final report and expenditure reconciliation have been reviewed and accepted."});
+  expect(approved.status).toBe(200);
+  const created=await request(app).post(base+"/grant-closeouts").set(headers).send(closeoutBody);
+  expect(created.status).toBe(201);
+  expect(created.body.closeout.status).toBe("closed");
+  expect(created.body.closeout.awardAmount).toBe(12000);
+  expect(created.body.closeout.milestoneReportIds).toHaveLength(1);
+  const duplicate=await request(app).post(base+"/grant-closeouts").set(headers).send(closeoutBody);
+  expect(duplicate.status).toBe(409);
+  const outsider=await sponsor("m9-closeout-outsider@example.com","Other Closeout Foundation");
+  const denied=await request(app).get(base+"/grant-closeouts").set({Authorization:`Bearer ${outsider.token}`});
+  expect(denied.status).toBe(404);
+  expect(await GrantCloseout.countDocuments({organizationId:owner.organization.id,agreementId})).toBe(1);
  });
 
 });
