@@ -8,6 +8,10 @@ import {Membership} from "../models/Membership.js";
 import {RefreshSession} from "../models/RefreshSession.js";
 import {GrantProgram} from "../models/GrantProgram.js";
 import {FundingOpportunity} from "../models/FundingOpportunity.js";
+import {GrantDecision} from "../models/GrantDecision.js";
+import {GrantAgreement} from "../models/GrantAgreement.js";
+import {GrantReport} from "../models/GrantReport.js";
+import {DisbursementAuthorization} from "../models/DisbursementAuthorization.js";
 const origin="http://localhost:5173";
 async function sponsor(email:string,organizationName:string){
  const r=await request(app).post("/api/v1/auth/register").set("Origin",origin).send({displayName:"Test Sponsor",email,password:"strong-test-password-123",organizationName});
@@ -15,8 +19,8 @@ async function sponsor(email:string,organizationName:string){
  return {token:r.body.accessToken as string,user:r.body.user as {id:string},organization:r.body.organization as {id:string},cookie};
 }
 describe("identity and tenant access",()=>{
- beforeAll(async()=>{await mongoose.connect(process.env.MONGODB_URI||"mongodb://127.0.0.1:27017/grantpilot_test");await Promise.all([User.init(),Organization.init(),Membership.init(),RefreshSession.init(),GrantProgram.init(),FundingOpportunity.init()]);});
- beforeEach(async()=>{await Promise.all([FundingOpportunity.deleteMany({}),GrantProgram.deleteMany({}),RefreshSession.deleteMany({}),Membership.deleteMany({}),Organization.deleteMany({}),User.deleteMany({})]);});
+ beforeAll(async()=>{await mongoose.connect(process.env.MONGODB_URI||"mongodb://127.0.0.1:27017/grantpilot_test");await Promise.all([User.init(),Organization.init(),Membership.init(),RefreshSession.init(),GrantProgram.init(),FundingOpportunity.init(),GrantDecision.init(),GrantAgreement.init(),GrantReport.init(),DisbursementAuthorization.init()]);});
+ beforeEach(async()=>{await Promise.all([DisbursementAuthorization.deleteMany({}),GrantReport.deleteMany({}),GrantAgreement.deleteMany({}),GrantDecision.deleteMany({}),FundingOpportunity.deleteMany({}),GrantProgram.deleteMany({}),RefreshSession.deleteMany({}),Membership.deleteMany({}),Organization.deleteMany({}),User.deleteMany({})]);});
  afterAll(async()=>{await mongoose.disconnect();});
  it("registers a sponsor, creates an owner membership and never serializes password hashes",async()=>{
   const a=await sponsor("owner@example.com","Northstar Foundation");expect(a.organization.id).toBeTruthy();expect(a.user.id).toBeTruthy();
@@ -95,6 +99,44 @@ describe("identity and tenant access",()=>{
   expect(close.status).toBe(200);
   const noLongerPublic=await request(app).get(`/api/v1/opportunities/${opportunityId}`);
   expect(noLongerPublic.status).toBe(404);
+ });
+
+ it("runs an end-to-end accepted agreement, milestone report review and bounded disbursement authorization",async()=>{
+  const owner=await sponsor("m8-governance-owner@example.com","M8 Governance Foundation");
+  const applicant=await request(app).post("/api/v1/auth/applicant/register").set("Origin",origin).send({displayName:"Grant Recipient",email:"m8-recipient@example.com",password:"strong-applicant-password-123"});
+  expect(applicant.status).toBe(201);
+  const decision=await GrantDecision.create({organizationId:owner.organization.id,applicationId:new mongoose.Types.ObjectId(),reviewId:new mongoose.Types.ObjectId(),applicantId:applicant.body.user.id,decidedById:owner.user.id,outcome:"selected_for_award",rationale:"The proposal meets the published criteria and has a clear delivery plan.",awardAmount:10000,currency:"USD",opportunitySnapshot:{title:"Community Climate Resilience",code:"CCR-2026",minimumAward:1000,maximumAward:20000},decidedAt:new Date()});
+  const base=`/api/v1/organizations/${owner.organization.id}`,headers={Authorization:`Bearer ${owner.token}`};
+  const agreement=await request(app).post(base+"/award-agreements").set(headers).send({decisionId:String(decision._id),conditions:[{key:"open_reporting",description:"Submit a public summary of funded project outcomes.",required:true}],milestones:[{key:"progress_report",title:"Implementation progress report",description:"Summarize delivery and expenditure.",sequence:1,dueAt:"2027-06-30T00:00:00.000Z",plannedAmount:6000}]});
+  expect(agreement.status).toBe(201);
+  const agreementId=String(agreement.body.agreement._id);
+  expect((await request(app).post(base+`/award-agreements/${agreementId}/issue`).set(headers)).status).toBe(200);
+  const applicantHeaders={Authorization:`Bearer ${applicant.body.accessToken}`};
+  const visible=await request(app).get("/api/v1/applicant/award-agreements").set(applicantHeaders);
+  expect(visible.status).toBe(200);
+  expect(visible.body.items).toHaveLength(1);
+  expect((await request(app).post(`/api/v1/applicant/award-agreements/${agreementId}/accept`).set(applicantHeaders).send({accepted:true,note:"Terms reviewed and accepted."})).status).toBe(200);
+  const submitted=await request(app).post(`/api/v1/applicant/award-agreements/${agreementId}/milestones/progress_report/reports`).set(applicantHeaders).send({narrative:"The first implementation phase was completed across the participating communities.",outcomes:"Three local delivery partners completed their first reporting cycle.",expenditureSummary:"USD 4,500 spent against the approved milestone plan.",evidenceReferences:[{reference:"private-store/opaque/report-001",fileName:"progress.pdf",contentType:"application/pdf",sizeBytes:4096,sha256:"b".repeat(64)}]});
+  expect(submitted.status).toBe(201);
+  const reportId=String(submitted.body.report._id);
+  const reviewed=await request(app).patch(base+`/grant-reports/${reportId}/review`).set(headers).send({outcome:"approved",note:"Narrative and expenditure summary reviewed and accepted."});
+  expect(reviewed.status).toBe(200);
+  const excessive=await request(app).post(base+"/disbursement-authorizations").set(headers).send({reportId,amount:6001,authorizationReference:"AUTH-M8-EXCESS"});
+  expect(excessive.status).toBe(400);
+  expect(excessive.body.error.code).toBe("MILESTONE_AMOUNT_EXCEEDED");
+  const authorized=await request(app).post(base+"/disbursement-authorizations").set(headers).send({reportId,amount:5000,authorizationReference:"AUTH-M8-001"});
+  expect(authorized.status).toBe(201);
+  expect(authorized.body.authorization.currency).toBe("USD");
+  expect(authorized.body.authorization.status).toBe("authorized");
+  const duplicate=await request(app).post(base+"/disbursement-authorizations").set(headers).send({reportId,amount:500,authorizationReference:"AUTH-M8-002"});
+  expect(duplicate.status).toBe(409);
+  expect(duplicate.body.error.code).toBe("ALREADY_AUTHORIZED");
+  expect(await GrantReport.countDocuments({organizationId:owner.organization.id,agreementId,status:"approved"})).toBe(1);
+  expect(await DisbursementAuthorization.countDocuments({organizationId:owner.organization.id,agreementId,status:"authorized"})).toBe(1);
+  const outsider=await request(app).post("/api/v1/auth/applicant/register").set("Origin",origin).send({displayName:"Different Recipient",email:"m8-outsider@example.com",password:"strong-applicant-password-456"});
+  expect(outsider.status).toBe(201);
+  const denied=await request(app).post(`/api/v1/applicant/award-agreements/${agreementId}/accept`).set({Authorization:`Bearer ${outsider.body.accessToken}`}).send({accepted:true});
+  expect(denied.status).toBe(409);
  });
 
 });
