@@ -39,3 +39,7 @@
 - Multi-user concurrent authorization limits should use a transaction or atomic budget reservation before handling material funds. This milestone records internal authorization intent only.
 - Date reminders, recurring reports, amendment workflows, grant close-out and recovery/clawback workflows are deferred.
 - Use synthetic records until privacy, retention, financial-control and legal reviews are complete. This is not a claim of production readiness or regulatory certification.
+
+## Integration validation
+
+The MongoDB-backed integration suite exercises the award governance path end to end: selected funding decision → issued agreement → authenticated applicant acceptance → milestone report submission → sponsor approval → amount-bounded disbursement authorization. It also verifies over-limit rejection, duplicate authorization prevention, persisted report/authorization state, and that a different applicant cannot accept another recipient's agreement. These are internal governance records only; no external payment or settlement is performed.
