@@ -12,6 +12,7 @@ import {reviewsRouter} from "./routes/reviews.js";
 import {decisionsRouter} from "./routes/decisions.js";
 import {agreementsRouter,applicantAgreementsRouter} from "./routes/agreements.js";
 import {oversightRouter,applicantOversightRouter} from "./routes/oversight.js";
+import {closeoutRouter} from "./routes/closeouts.js";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -27,6 +28,7 @@ app.use("/api/v1/organizations",reviewsRouter);
 app.use("/api/v1/organizations",decisionsRouter);
 app.use("/api/v1/organizations",agreementsRouter);
 app.use("/api/v1/organizations",oversightRouter);
+app.use("/api/v1/organizations",closeoutRouter);
 app.use("/api/v1/applicant",applicantAgreementsRouter);
 app.use("/api/v1/applicant",applicantOversightRouter);
 app.use("/api/v1/applications",applicationsRouter);
