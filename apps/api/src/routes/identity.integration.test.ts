@@ -121,6 +121,9 @@ describe("identity and tenant access",()=>{
   const reportId=String(submitted.body.report._id);
   const reviewed=await request(app).patch(base+`/grant-reports/${reportId}/review`).set(headers).send({outcome:"approved",note:"Narrative and expenditure summary reviewed and accepted."});
   expect(reviewed.status).toBe(200);
+  const lockedResubmission=await request(app).post(`/api/v1/applicant/award-agreements/${agreementId}/milestones/progress_report/reports`).set(applicantHeaders).send({narrative:"A second report attempt must not overwrite an approved record.",outcomes:"This duplicate should remain locked after review.",expenditureSummary:"Duplicate report submission."});
+  expect(lockedResubmission.status).toBe(409);
+  expect(lockedResubmission.body.error.code).toBe("REPORT_LOCKED");
   const excessive=await request(app).post(base+"/disbursement-authorizations").set(headers).send({reportId,amount:6001,authorizationReference:"AUTH-M8-EXCESS"});
   expect(excessive.status).toBe(400);
   expect(excessive.body.error.code).toBe("MILESTONE_AMOUNT_EXCEEDED");
