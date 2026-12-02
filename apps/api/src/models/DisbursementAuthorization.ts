@@ -1,0 +1,5 @@
+import {Schema,model} from "mongoose";
+const schema=new Schema({organizationId:{type:Schema.Types.ObjectId,ref:"Organization",required:true,index:true},agreementId:{type:Schema.Types.ObjectId,ref:"GrantAgreement",required:true},reportId:{type:Schema.Types.ObjectId,ref:"GrantReport",required:true},milestoneKey:{type:String,required:true},applicantId:{type:Schema.Types.ObjectId,ref:"User",required:true},amount:{type:Number,min:0.01,required:true},currency:{type:String,uppercase:true,match:/^[A-Z]{3}$/,required:true},authorizationReference:{type:String,trim:true,minlength:3,maxlength:120,required:true},authorizedById:{type:Schema.Types.ObjectId,ref:"User",required:true},authorizedAt:{type:Date,required:true,default:Date.now},status:{type:String,enum:["authorized","cancelled"],default:"authorized",required:true}},{timestamps:true});
+schema.index({organizationId:1,agreementId:1,milestoneKey:1},{unique:true});
+schema.index({organizationId:1,authorizedAt:-1});
+export const DisbursementAuthorization=model("DisbursementAuthorization",schema);
