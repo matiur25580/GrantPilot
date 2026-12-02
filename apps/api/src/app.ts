@@ -27,7 +27,7 @@ app.use("/api/v1/organizations",reviewsRouter);
 app.use("/api/v1/organizations",decisionsRouter);
 app.use("/api/v1/organizations",agreementsRouter);
 app.use("/api/v1/organizations",oversightRouter);
-app.use("/api/v1/award-agreements",agreementsRouter);
+app.use("/api/v1",agreementsRouter);
 app.use("/api/v1",oversightRouter);
 app.use("/api/v1/applications",applicationsRouter);
 app.use("/api/v1/opportunities",publicOpportunitiesRouter);
