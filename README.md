@@ -76,3 +76,9 @@ Selected funding decisions can be converted into versioned-in-practice agreement
 Recipients submit narrative progress, outcomes and expenditure summaries for each agreement milestone. Sponsors review reports with approve, revision-request or reject outcomes. Finance officers and owners can record disbursement authorizations only against approved reports, with milestone and total-award amount limits. Authorization is an internal governance record only: no file upload, payment processing, bank transfer or settlement is implemented.
 
 See [Milestones 7–8 award agreements and grant oversight](docs/milestones-7-8-award-agreements-grant-oversight.md).
+
+## Milestone 9 — Grant closeout and outcome verification
+
+Sponsors can record a final outcome, lessons-learned and expenditure-reconciliation closeout for an accepted award after every agreement milestone has an approved report. Closeout records are tenant-scoped, immutable, uniquely constrained per agreement and attributed to the closing actor. Auditors can read the closeout register. Evidence is represented only by bounded opaque storage metadata; no files are uploaded. A closeout is an operational governance record and does not mark funds as paid or settled.
+
+See [Milestone 9 grant closeout](docs/milestone-9-grant-closeout.md).
