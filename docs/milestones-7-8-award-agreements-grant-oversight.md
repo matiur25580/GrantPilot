@@ -43,3 +43,15 @@
 ## Integration validation
 
 The MongoDB-backed integration suite exercises the award governance path end to end: selected funding decision → issued agreement → authenticated applicant acceptance → milestone report submission → sponsor approval → amount-bounded disbursement authorization. It also verifies over-limit rejection, duplicate authorization prevention, persisted report/authorization state, and that a different applicant cannot accept another recipient's agreement. These are internal governance records only; no external payment or settlement is performed.
+
+
+## Automated integration validation
+The MongoDB-backed API integration suite exercises the complete governance path with synthetic records:
+- A selected-for-award decision is snapshotted into an organization-scoped agreement with milestone and condition constraints.
+- A grant operator issues the agreement; only the linked applicant account can view and accept it.
+- The recipient submits a milestone report with bounded opaque evidence-reference metadata.
+- An authorized sponsor reviewer records an approval with a reasoned note.
+- Finance authorization rejects an amount above the milestone ceiling, persists a valid authorization with the agreement currency, and rejects a duplicate agreement/milestone authorization.
+- A different applicant cannot accept another recipient's agreement.
+
+These tests validate workflow persistence and tenant/identity boundaries. They do not validate actual contract execution, evidence-file access, accounting reconciliation, bank settlement, or payment movement.
