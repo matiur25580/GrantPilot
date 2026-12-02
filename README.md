@@ -34,43 +34,28 @@ npm test
 npm run build
 ```
 
-## Scope and security boundaries
+## Security and product boundaries
 
-Milestone 1 does not implement authentication, tenant authorization, applicant accounts, grant applications, reviewer decisions, award accounting, or payment execution. Those belong to later milestones. The health endpoint reports database connectivity but does not expose credentials or database details. Never trust a client-supplied tenant identifier; tenant context must be derived from authenticated membership when Milestone 2 is implemented.
-
-GrantPilot does not determine eligibility autonomously, make grant decisions, or transfer funds.
+- Tenant context is derived from authenticated active organization membership; never trust client-supplied tenant or role claims.
+- GrantPilot does not determine eligibility autonomously, approve grants automatically, or transfer funds.
+- Applicant intake and sponsor review are separate workflows. Review recommendations remain advisory.
 
 ## Milestone 2 — Identity and tenant access
+Sponsor registration creates an organization owner workspace; applicant registration creates a separate applicant identity without sponsor membership. Passwords use bcrypt. Access JWTs validate issuer, audience and expiry. Opaque refresh tokens are stored as SHA-256 digests, rotated and revocable. Refresh credentials use HttpOnly cookies with Origin validation. Organization access is resolved from active database membership. Roles: owner, program administrator, grants officer, reviewer, finance officer and auditor. The final active owner cannot be removed.
 
-- Sponsor registration creates an organization owner workspace; applicant registration creates a separate applicant identity without sponsor membership.
-- Passwords use bcrypt hashing. Access JWTs validate issuer, audience and expiry. Refresh tokens are opaque, stored as SHA-256 digests, rotated atomically, and revocable by session or account.
-- Refresh credentials are delivered in HttpOnly cookies; cookie endpoints validate the configured client Origin. Production requires a non-default `JWT_ACCESS_SECRET` and uses Secure cookies.
-- Organization access is resolved from the authenticated user and active database membership. Client-supplied organization IDs and role claims are never treated as authorization proof.
-- Organization roles: owner, program administrator, grants officer, reviewer, finance officer and auditor. Applicant accounts are not sponsor tenant members.
-- The final active owner cannot be removed. Program administrators cannot assign finance permissions; only owners can manage memberships.
-- Local development: configure `JWT_ACCESS_SECRET`, `JWT_ISSUER` and `JWT_AUDIENCE` in `.env`, then run the setup commands above.
-
-CI runs MongoDB-backed identity integration tests in addition to typecheck, unit tests and builds. This milestone does not implement email invitations, SSO, MFA, program/application workflows, autonomous eligibility decisions, grant awards or payment execution.
+See [Milestone 2 identity and tenancy](docs/milestone-2-identity-tenancy.md).
 
 ## Milestone 3 — Funding programs and opportunities
+Tenant-scoped grant programs and funding opportunities support unique organization-level codes, award ranges, currencies, opening/closing windows and structured eligibility prompts. Draft/published/closed/archived transitions are validated. Only currently open published calls appear in the applicant catalogue. Eligibility prompts are descriptive inputs, not automated eligibility decisions.
 
-- Sponsor organizations can create tenant-scoped grant programs and funding opportunities with unique organization-level codes.
-- Opportunities include award ranges, currency, opening/closing windows, and explicit structured eligibility questions.
-- Draft/published/closed/archived transitions are validated; published opportunities cannot be edited in place.
-- Only currently open, published calls appear in the public applicant opportunity catalogue.
-- Organization access is resolved from authenticated membership. Owners, program administrators and grants officers can manage funding records; reviewers and auditors are read-only.
-- Eligibility questions are descriptive inputs only. GrantPilot does not infer eligibility, score applicants, approve awards or execute payments.
-
-See [Milestone 3 API and lifecycle documentation](docs/milestone-3-funding-programs.md). Applicant submissions and versioned application forms are a later milestone.
-
+See [Milestone 3 funding programs](docs/milestone-3-funding-programs.md).
 
 ## Milestone 4 — Applicant application intake
+Applicant accounts browse open opportunities, create one application per applicant/opportunity, save draft answers, and submit with server-side required-answer/type validation. Opportunity/program/sponsor/question snapshots preserve what the applicant saw. Submitted applications are locked and scoped to the authenticated applicant.
 
-- Applicant accounts can browse currently open published opportunities and create one application per applicant/opportunity.
-- Starting an application snapshots the published opportunity's eligibility prompts and sponsor/program labels so later catalogue changes do not rewrite the applicant's form.
-- Applicants can save draft responses, resume their own drafts, and submit only while the opportunity is accepting applications.
-- Server-side validation checks required prompts and response types/options. Submitted applications are locked against applicant edits.
-- Every application read/write is scoped to the authenticated applicant identity; sponsor membership IDs and client-supplied applicant IDs are not accepted.
-- Submission is an intake event only. It does not make an eligibility decision, assign reviewers, score applications, approve awards, or execute payments.
+See [Milestone 4 applicant intake](docs/milestone-4-applicant-intake.md).
 
-See [Milestone 4 applicant intake documentation](docs/milestone-4-applicant-intake.md).
+## Milestone 5 — Application review and evaluation
+Sponsor teams can list submitted applications, assign active organization reviewers, and collect structured 1–5 criterion scores with rationale, an overall comment and a non-binding recommendation. Reviewers see only their assignments. Assignment and submission events are retained; submitted reviews are locked. Scores do not change applicant status, determine eligibility, approve awards, or trigger payment.
+
+See [Milestone 5 application review](docs/milestone-5-application-review.md).
