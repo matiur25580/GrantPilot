@@ -15,12 +15,22 @@ const reviewers=["owner","program_administrator","grants_officer","reviewer"] as
 const id=(v:unknown):v is string=>typeof v==="string"&&Types.ObjectId.isValid(v);
 reviewsRouter.get("/:organizationId/applications",requireOrganizationRole,requireRoles(...reviewers),async(req,res,next)=>{try{
  const page=Math.max(1,Math.min(10000,Number(req.query.page)||1)),limit=Math.max(1,Math.min(100,Number(req.query.limit)||25));
- const filter:any={organizationId:res.locals.organizationId,status:"submitted"};
+ const org=res.locals.organizationId,filter:any={organizationId:org,status:"submitted"};
+ if(res.locals.membershipRole==="reviewer"){const assigned=await ApplicationReview.find({organizationId:org,assignedReviewerId:req.actor!.id}).distinct("applicationId");filter._id={$in:assigned};}
  if(req.query.q&&typeof req.query.q==="string"){const q=req.query.q.trim().slice(0,100);filter.$or=[{"opportunitySnapshot.title":{$regex:q,$options:"i"}},{"opportunitySnapshot.code":{$regex:q,$options:"i"}}];}
  const [items,total]=await Promise.all([Application.find(filter).select("-responses").sort({submittedAt:1}).skip((page-1)*limit).limit(limit).lean(),Application.countDocuments(filter)]);
- const reviews=await ApplicationReview.find({organizationId:res.locals.organizationId,applicationId:{$in:items.map(x=>x._id)}}).lean();
+ const reviews=await ApplicationReview.find({organizationId:org,applicationId:{$in:items.map(x=>x._id)}}).lean();
  const byId=new Map(reviews.map(x=>[x.applicationId.toString(),x]));
  res.json({items:items.map(x=>({...x,review:byId.get(x._id.toString())||null})),page,limit,total,pages:Math.ceil(total/limit)});
+ }catch(e){next(e);}});
+reviewsRouter.get("/:organizationId/applications/:applicationId",requireOrganizationRole,requireRoles(...reviewers),async(req,res,next)=>{try{
+ if(!id(req.params.applicationId))return res.status(404).json({error:{code:"NOT_FOUND",message:"Application not found"}});
+ const org=res.locals.organizationId;
+ const filter:any={_id:req.params.applicationId,organizationId:org,status:"submitted"};
+ if(res.locals.membershipRole==="reviewer"){const assigned=await ApplicationReview.exists({organizationId:org,applicationId:req.params.applicationId,assignedReviewerId:req.actor!.id});if(!assigned)return res.status(404).json({error:{code:"NOT_FOUND",message:"Application not found"}});}
+ const application=await Application.findOne(filter).lean();
+ if(!application)return res.status(404).json({error:{code:"NOT_FOUND",message:"Application not found"}});
+ res.json({application});
  }catch(e){next(e);}});
 reviewsRouter.post("/:organizationId/applications/:applicationId/assign",requireOrganizationRole,requireRoles(...managers),async(req,res,next)=>{try{
  if(!id(req.params.applicationId))return res.status(404).json({error:{code:"NOT_FOUND",message:"Application not found"}});
