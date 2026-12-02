@@ -59,3 +59,9 @@ See [Milestone 4 applicant intake](docs/milestone-4-applicant-intake.md).
 Sponsor teams can list submitted applications, assign active organization reviewers, and collect structured 1–5 criterion scores with rationale, an overall comment and a non-binding recommendation. Reviewers see only their assignments. Assignment and submission events are retained; submitted reviews are locked. Scores do not change applicant status, determine eligibility, approve awards, or trigger payment.
 
 See [Milestone 5 application review](docs/milestone-5-application-review.md).
+
+
+## Milestone 6 — Funding decision register
+Authorized sponsor decision-makers can record one immutable governance outcome after a completed reviewer evaluation: selected for award, declined, waitlisted, or request information. Award amounts are checked against the opportunity range and use its currency. A selection is not a contract or payment instruction.
+
+See [Milestone 6 funding decision register](docs/milestone-6-funding-decisions.md).

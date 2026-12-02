@@ -9,6 +9,7 @@ import {organizationsRouter} from "./routes/organizations.js";
 import {fundingRouter,publicOpportunitiesRouter} from "./routes/funding.js";
 import {applicationsRouter} from "./routes/applications.js";
 import {reviewsRouter} from "./routes/reviews.js";
+import {decisionsRouter} from "./routes/decisions.js";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -21,6 +22,7 @@ app.use("/api/v1/auth",authRouter);
 app.use("/api/v1/organizations",organizationsRouter);
 app.use("/api/v1/organizations",fundingRouter);
 app.use("/api/v1/organizations",reviewsRouter);
+app.use("/api/v1/organizations",decisionsRouter);
 app.use("/api/v1/applications",applicationsRouter);
 app.use("/api/v1/opportunities",publicOpportunitiesRouter);
 app.use(notFound);
