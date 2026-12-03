@@ -45,13 +45,14 @@ budgetReforecastRouter.post("/:organizationId/agreements/:agreementId/budget-ref
  if(!evidenceValid(p.data.evidenceReferences))return invalid(res,"INVALID_EVIDENCE_REFERENCE","Evidence must use approved private-storage references only");
  const organizationId=res.locals.organizationId,actor=new Types.ObjectId(req.actor!.id);
  const [agreement,plan,changeRequest]=await Promise.all([
- GrantAgreement.findOne({_id:req.params.agreementId,organizationId,status:"accepted"}).select("_id awardAmount currency"),
+ GrantAgreement.findOne({_id:req.params.agreementId,organizationId,status:"accepted"}).select("_id awardAmount currency acceptedAt"),
  GrantBudgetPlan.findOne({agreementId:req.params.agreementId,organizationId}),
  GrantChangeRequest.findOne({_id:p.data.changeRequestId,agreementId:req.params.agreementId,organizationId,status:"approved"})
  ]);
  if(!agreement||!plan)return invalid(res,"BASELINE_REQUIRED","An accepted agreement with a recorded budget baseline is required",409);
  if(!changeRequest)return invalid(res,"APPROVED_CHANGE_REQUEST_REQUIRED","An approved change request for this agreement is required",409);
  if(plan.currentVersion!==p.data.expectedVersion)return invalid(res,"STALE_BUDGET_VERSION","Budget baseline changed; reload before preparing a reforecast",409);
+ if(agreement.acceptedAt&&new Date(p.data.effectiveAt)<agreement.acceptedAt)return invalid(res,"INVALID_EFFECTIVE_DATE","Reforecast effective date cannot predate agreement acceptance");
  if(p.data.allocations.reduce((n,x)=>n+x.amount,0)>plan.awardCeiling)return invalid(res,"AWARD_CEILING_EXCEEDED","Proposed allocations exceed the fixed award ceiling");
  const check=validateAllocations(p.data.allocations,plan.awardCeiling);if(!check.valid)return invalid(res,"INVALID_ALLOCATIONS",check.errors.join(" "));
  const latest=await GrantBudgetReforecast.findOne({organizationId,agreementId:agreement._id}).sort({version:-1}).select("version").lean();
