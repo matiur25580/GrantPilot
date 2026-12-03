@@ -77,6 +77,17 @@ Recipients submit narrative progress, outcomes and expenditure summaries for eac
 
 See [Milestones 7–8 award agreements and grant oversight](docs/milestones-7-8-award-agreements-grant-oversight.md).
 
+## Milestone 10 — Grant agreement change request governance
+
+Applicants can submit auditable requests for timeline extensions, milestone budget reallocations, or scope changes to accepted grant agreements. Authorized sponsor staff independently review each request with reasoned decisions and an append-only event history. A review decision does not amend or execute the signed agreement, change the award amount, or authorize payment. Any binding amendment remains a separate contracting and signature process.
+
+See [Milestone 10 grant agreement change requests](docs/milestone-10-grant-agreement-change-requests.md).
+
+## Milestone 9 — Grant closeout and outcome verification
+
+Sponsors can record a final outcome, lessons-learned and expenditure-reconciliation closeout for an accepted award after every agreement milestone has an approved report. Closeout records are tenant-scoped, immutable, uniquely constrained per agreement and attributed to the closing actor. Auditors can read the closeout register. Evidence is represented only by bounded opaque storage metadata; no files are uploaded. A closeout is an operational governance record and does not mark funds as paid or settled.
+
+See [Milestone 9 grant closeout](docs/milestone-9-grant-closeout.md).
 
 ---
 
