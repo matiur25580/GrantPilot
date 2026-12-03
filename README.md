@@ -127,3 +127,10 @@ These 12 vertically arranged screens are **illustrative UI concepts** using fict
 
 ## Roadmap and production readiness
 The milestone descriptions above define delivered workflows. Potential future work includes grant-management system integrations, secure evidence storage, configurable retention, reporting exports, notification delivery, accessibility validation, observability and independent financial/security review. None is implied as complete by this gallery. The product is not an e-signature, legal contract or payment-processing service.
+
+
+## Milestone 13 — Grant change control and budget reforecast governance
+
+Finance teams can record an immutable cost-category baseline against an accepted grant agreement. Approved applicant change requests can then initiate versioned budget reforecasts with effective dates, impact narratives, private evidence references, category-level deltas, award-ceiling validation, and separate program and finance decisions. Only independent finance authorization advances the active internal budget plan. This is an internal control record—not a signed amendment, grantor approval, payment, or disbursement.
+
+See [Milestone 13 grant change control](docs/milestone-13-grant-change-control.md).
