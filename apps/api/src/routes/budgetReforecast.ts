@@ -19,7 +19,7 @@ const reviewInput=z.object({decision:z.enum(["approved","rejected","revision_req
 function invalid(res:any,code:string,message:string,status=400){return res.status(status).json({error:{code,message}});}
 function evidenceValid(items:{reference:string}[]){return items.every(x=>validBudgetEvidenceReference(x.reference));}
 budgetReforecastRouter.post("/:organizationId/agreements/:agreementId/budget-baseline",requireOrganizationRole,requireRoles(...financeRoles),async(req,res,next)=>{try{
- if(!Types.ObjectId.isValid(req.params.agreementId))return invalid(res,"NOT_FOUND","Accepted agreement not found",404);
+ if(typeof req.params.agreementId!=="string"||!Types.ObjectId.isValid(req.params.agreementId))return invalid(res,"NOT_FOUND","Accepted agreement not found",404);
  const p=baselineInput.safeParse(req.body);if(!p.success)return invalid(res,"VALIDATION_ERROR","Provide valid baseline budget allocations");
  const agreement=await GrantAgreement.findOne({_id:req.params.agreementId,organizationId:res.locals.organizationId,status:"accepted"}).select("_id awardAmount currency");
  if(!agreement)return invalid(res,"AGREEMENT_NOT_FOUND","An accepted agreement in this organization is required",404);
@@ -40,7 +40,7 @@ budgetReforecastRouter.get("/:organizationId/budget-reforecasts",requireOrganiza
  res.json({items,meta:{page:q.data.page,limit:q.data.limit,total,pages:Math.ceil(total/q.data.limit)}});
  }catch(e){next(e);}});
 budgetReforecastRouter.post("/:organizationId/agreements/:agreementId/budget-reforecasts",requireOrganizationRole,requireRoles(...programRoles),async(req,res,next)=>{try{
- if(!Types.ObjectId.isValid(req.params.agreementId))return invalid(res,"NOT_FOUND","Accepted agreement not found",404);
+ if(typeof req.params.agreementId!=="string"||!Types.ObjectId.isValid(req.params.agreementId))return invalid(res,"NOT_FOUND","Accepted agreement not found",404);
  const p=proposalInput.safeParse(req.body);if(!p.success)return invalid(res,"VALIDATION_ERROR","Provide a valid approved change request, expected version and allocation proposal");
  if(!evidenceValid(p.data.evidenceReferences))return invalid(res,"INVALID_EVIDENCE_REFERENCE","Evidence must use approved private-storage references only");
  const organizationId=res.locals.organizationId,actor=new Types.ObjectId(req.actor!.id);
@@ -60,7 +60,7 @@ budgetReforecastRouter.post("/:organizationId/agreements/:agreementId/budget-ref
  res.status(201).json({item,delta:allocationDelta(plan.activeAllocations,p.data.allocations)});
  }catch(e){if((e as {code?:number})?.code===11000)return invalid(res,"REFORECAST_CONFLICT","A reforecast version or active review already exists; reload and retry",409);next(e);}});
 budgetReforecastRouter.patch("/:organizationId/budget-reforecasts/:reforecastId/program-review",requireOrganizationRole,requireRoles(...programRoles),async(req,res,next)=>{try{
- if(!Types.ObjectId.isValid(req.params.reforecastId))return invalid(res,"NOT_FOUND","Reforecast not found",404);
+ if(typeof req.params.reforecastId!=="string"||!Types.ObjectId.isValid(req.params.reforecastId))return invalid(res,"NOT_FOUND","Reforecast not found",404);
  const p=reviewInput.safeParse(req.body);if(!p.success)return invalid(res,"VALIDATION_ERROR","Provide a valid program decision, note and expected version");
  const organizationId=res.locals.organizationId,actor=new Types.ObjectId(req.actor!.id),item=await GrantBudgetReforecast.findOne({_id:req.params.reforecastId,organizationId,status:"submitted"});
  if(!item)return invalid(res,"NOT_REVIEWABLE","Submitted reforecast not found",404);
@@ -71,7 +71,7 @@ budgetReforecastRouter.patch("/:organizationId/budget-reforecasts/:reforecastId/
  if(!changed)return invalid(res,"CONCURRENT_REVIEW","Reforecast changed during program review",409);res.json({item:changed});
  }catch(e){next(e);}});
 budgetReforecastRouter.patch("/:organizationId/budget-reforecasts/:reforecastId/finance-review",requireOrganizationRole,requireRoles(...financeRoles),async(req,res,next)=>{try{
- if(!Types.ObjectId.isValid(req.params.reforecastId))return invalid(res,"NOT_FOUND","Reforecast not found",404);
+ if(typeof req.params.reforecastId!=="string"||!Types.ObjectId.isValid(req.params.reforecastId))return invalid(res,"NOT_FOUND","Reforecast not found",404);
  const p=reviewInput.safeParse(req.body);if(!p.success)return invalid(res,"VALIDATION_ERROR","Provide a valid finance decision, note and expected version");
  const organizationId=res.locals.organizationId,actor=new Types.ObjectId(req.actor!.id),item=await GrantBudgetReforecast.findOne({_id:req.params.reforecastId,organizationId,status:"program_approved"});
  if(!item)return invalid(res,"NOT_REVIEWABLE","Program-approved reforecast not found",404);
@@ -91,7 +91,7 @@ budgetReforecastRouter.patch("/:organizationId/budget-reforecasts/:reforecastId/
  res.json({item:changed,plan:updatedPlan,delta:allocationDelta(item.baselineAllocations,item.proposedAllocations)});
  }catch(e){next(e);}});
 budgetReforecastRouter.get("/:organizationId/budget-reforecasts/:reforecastId",requireOrganizationRole,requireRoles(...programRoles,"finance_officer","auditor"),async(req,res,next)=>{try{
- if(!Types.ObjectId.isValid(req.params.reforecastId))return invalid(res,"NOT_FOUND","Reforecast not found",404);
+ if(typeof req.params.reforecastId!=="string"||!Types.ObjectId.isValid(req.params.reforecastId))return invalid(res,"NOT_FOUND","Reforecast not found",404);
  const item=await GrantBudgetReforecast.findOne({_id:req.params.reforecastId,organizationId:res.locals.organizationId}).populate("agreementId","opportunitySnapshot status").populate("changeRequestId","requestType status rationale").populate("preparedBy programReview.actorId financeReview.actorId","displayName email").lean();
  if(!item)return invalid(res,"NOT_FOUND","Reforecast not found",404);
  res.json({item,delta:allocationDelta(item.baselineAllocations,item.proposedAllocations)});
