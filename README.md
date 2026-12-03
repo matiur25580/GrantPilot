@@ -91,6 +91,17 @@ See [Milestone 9 grant closeout](docs/milestone-9-grant-closeout.md).
 
 ---
 
+## Milestone 12 — Agreement amendment portfolio oversight
+
+**Implemented on `main`** and documented in [`docs/milestone-12-portfolio-oversight.md`](docs/milestone-12-portfolio-oversight.md).
+
+- **Portfolio endpoint:** `GET /api/v1/organizations/:organizationId/agreement-amendments/oversight`
+- **Oversight:** Summarizes total, prepared, authorized and rejected amendment packages, plus prepared packages older than seven days. The stale count is bounded by the prepared count and is derived from the authenticated organization’s records.
+- **Workspace:** The grant change-request workspace surfaces authorization backlog, completed decisions and aging prepared packages.
+- **Governance boundary:** These are internal governance metrics only. They do not execute, sign, publish or apply amendments to accepted grant agreements and do not replace legal or accounting approval.
+
+The overview is derived from persisted, tenant- or matter-scoped workflow records; it is an operational visibility feature, not an autonomous decision engine.
+
 ## Product brief and intended users
 GrantPilot serves foundations, universities, NGOs, public funding teams, corporate social-impact programs, applicants, grant officers, reviewers, finance teams and auditors. It coordinates the funding lifecycle while keeping eligibility, award and payment decisions explicitly human-governed.
 
@@ -123,7 +134,7 @@ These 12 vertically arranged screens are **illustrative UI concepts** using fict
 9. **Milestone reporting** — Recipient progress, outcomes and expenditure summaries.
 10. **Disbursement authorization** — Approved-report-linked internal authorization controls.
 11. **Grant impact intelligence** — Program outcomes and reporting coverage summaries.
-12. **Audit and governance** — Tenant roles, decisions and actor-attributed history.
+12. **M12 amendment authorization oversight** — Prepared package aging, authorization decisions and portfolio backlog
 
 ## Roadmap and production readiness
 The milestone descriptions above define delivered workflows. Potential future work includes grant-management system integrations, secure evidence storage, configurable retention, reporting exports, notification delivery, accessibility validation, observability and independent financial/security review. None is implied as complete by this gallery. The product is not an e-signature, legal contract or payment-processing service.
