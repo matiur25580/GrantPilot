@@ -118,23 +118,81 @@ React/TypeScript/Vite, Express/TypeScript and MongoDB/Mongoose with validated co
 ## Security and decision governance
 Resolve sponsor tenant access from authenticated membership; applicant identity is separate from sponsor membership. Enforce reviewer assignment and separation of duties, retain decision rationale and audit history, and avoid treating scores as autonomous eligibility or award decisions. Disbursement records are internal authorizations only; they do not initiate bank transfers or payment settlement.
 
-## Illustrative dashboard gallery
-These 12 vertically arranged screens are **illustrative UI concepts** using fictional applicants, amounts and program data. They are not live product screenshots or evidence of a payment integration.
+## Dashboard showcase — 12 illustrative screens
 
-![GrantPilot twelve illustrative dashboard screens](docs/assets/dashboard-gallery.svg)
+The following screens are **illustrative interface concepts** created with fictional applicants, program names and amounts. They are not screenshots from a live deployment, do not represent real grant records, and do not imply payment processing or automated award decisions. Each full-width panel is presented in a single-column sequence.
 
-1. **Funding portfolio overview** — Program pipeline, application volume and award commitments.
-2. **Program and opportunity catalog** — Open calls, funding ranges, deadlines and program status.
-3. **Applicant intake workspace** — Applicant draft and submitted application lifecycle.
-4. **Application detail and eligibility** — Structured responses and completeness checks.
-5. **Reviewer assignment board** — Reviewer workload and separation of duties.
-6. **Evaluation and scoring** — Criterion-level scores, rationale and advisory recommendations.
-7. **Funding decision register** — Selected, declined, waitlisted and information-request outcomes.
-8. **Award agreement workspace** — Versioned award terms, conditions and acceptance state.
-9. **Milestone reporting** — Recipient progress, outcomes and expenditure summaries.
-10. **Disbursement authorization** — Approved-report-linked internal authorization controls.
-11. **Grant impact intelligence** — Program outcomes and reporting coverage summaries.
-12. **M12 amendment authorization oversight** — Prepared package aging, authorization decisions and portfolio backlog
+### 01 · Funding portfolio overview
+
+![GrantPilot illustrative dashboard 01: Funding portfolio overview](docs/assets/dashboard/01-funding-portfolio-overview.svg)
+
+Program pipeline, application volume and award commitments across sponsor programs.
+
+### 02 · Program and opportunity catalog
+
+![GrantPilot illustrative dashboard 02: Program and opportunity catalog](docs/assets/dashboard/02-program-and-opportunity-catalog.svg)
+
+Open calls, award ranges, application windows and structured eligibility prompts.
+
+### 03 · Applicant intake workspace
+
+![GrantPilot illustrative dashboard 03: Applicant intake workspace](docs/assets/dashboard/03-applicant-intake-workspace.svg)
+
+Applicant drafts, submissions and required response completion.
+
+### 04 · Application completeness review
+
+![GrantPilot illustrative dashboard 04: Application completeness review](docs/assets/dashboard/04-application-completeness-review.svg)
+
+Structured answer validation, missing information and application readiness.
+
+### 05 · Reviewer assignment board
+
+![GrantPilot illustrative dashboard 05: Reviewer assignment board](docs/assets/dashboard/05-reviewer-assignment-board.svg)
+
+Reviewer capacity, assignment coverage and separation of duties.
+
+### 06 · Evaluation and scoring
+
+![GrantPilot illustrative dashboard 06: Evaluation and scoring](docs/assets/dashboard/06-evaluation-and-scoring.svg)
+
+Criterion-level scores, reviewer rationale and non-binding recommendations.
+
+### 07 · Funding decision register
+
+![GrantPilot illustrative dashboard 07: Funding decision register](docs/assets/dashboard/07-funding-decision-register.svg)
+
+Human-governed selections, declines, waitlists and information requests.
+
+### 08 · Award agreement workspace
+
+![GrantPilot illustrative dashboard 08: Award agreement workspace](docs/assets/dashboard/08-award-agreement-workspace.svg)
+
+Award conditions, acceptance state and milestone schedule.
+
+### 09 · Milestone reporting
+
+![GrantPilot illustrative dashboard 09: Milestone reporting](docs/assets/dashboard/09-milestone-reporting.svg)
+
+Recipient progress, outcomes and expenditure summaries.
+
+### 10 · Disbursement authorization
+
+![GrantPilot illustrative dashboard 10: Disbursement authorization](docs/assets/dashboard/10-disbursement-authorization.svg)
+
+Internal authorization controls tied to approved reports and award limits.
+
+### 11 · Grant impact intelligence
+
+![GrantPilot illustrative dashboard 11: Grant impact intelligence](docs/assets/dashboard/11-grant-impact-intelligence.svg)
+
+Program outcome coverage and reporting completeness.
+
+### 12 · M12 amendment authorization oversight
+
+![GrantPilot illustrative dashboard 12: M12 amendment authorization oversight](docs/assets/dashboard/12-audit-and-governance.svg)
+
+Prepared amendment-package aging, authorization decisions and portfolio backlog.
 
 ## Roadmap and production readiness
 The milestone descriptions above define delivered workflows. Potential future work includes grant-management system integrations, secure evidence storage, configurable retention, reporting exports, notification delivery, accessibility validation, observability and independent financial/security review. None is implied as complete by this gallery. The product is not an e-signature, legal contract or payment-processing service.
