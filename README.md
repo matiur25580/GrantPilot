@@ -88,3 +88,42 @@ See [Milestone 10 grant agreement change requests](docs/milestone-10-grant-agree
 Sponsors can record a final outcome, lessons-learned and expenditure-reconciliation closeout for an accepted award after every agreement milestone has an approved report. Closeout records are tenant-scoped, immutable, uniquely constrained per agreement and attributed to the closing actor. Auditors can read the closeout register. Evidence is represented only by bounded opaque storage metadata; no files are uploaded. A closeout is an operational governance record and does not mark funds as paid or settled.
 
 See [Milestone 9 grant closeout](docs/milestone-9-grant-closeout.md).
+
+---
+
+## Product brief and intended users
+GrantPilot serves foundations, universities, NGOs, public funding teams, corporate social-impact programs, applicants, grant officers, reviewers, finance teams and auditors. It coordinates the funding lifecycle while keeping eligibility, award and payment decisions explicitly human-governed.
+
+## Enterprise capability map
+- Funding programs and opportunity publication with versioned/structured application context.
+- Applicant intake, draft/submission validation and immutable submission snapshots.
+- Reviewer assignment, criterion-based evaluation and non-binding recommendations.
+- Funding decision register, award agreements and recipient milestone reporting.
+- Finance authorization controls tied to approved reports and award limits.
+
+## Architecture and quality
+React/TypeScript/Vite, Express/TypeScript and MongoDB/Mongoose with validated configuration and tenant-aware APIs. Run `npm run typecheck`, `npm test` and `npm run build`. Review CI and API contracts before release. Keep financial amounts in integer minor units and never aggregate unlike currencies.
+
+## Security and decision governance
+Resolve sponsor tenant access from authenticated membership; applicant identity is separate from sponsor membership. Enforce reviewer assignment and separation of duties, retain decision rationale and audit history, and avoid treating scores as autonomous eligibility or award decisions. Disbursement records are internal authorizations only; they do not initiate bank transfers or payment settlement.
+
+## Illustrative dashboard gallery
+These 12 vertically arranged screens are **illustrative UI concepts** using fictional applicants, amounts and program data. They are not live product screenshots or evidence of a payment integration.
+
+![GrantPilot twelve illustrative dashboard screens](docs/assets/dashboard-gallery.svg)
+
+1. **Funding portfolio overview** — Program pipeline, application volume and award commitments.
+2. **Program and opportunity catalog** — Open calls, funding ranges, deadlines and program status.
+3. **Applicant intake workspace** — Applicant draft and submitted application lifecycle.
+4. **Application detail and eligibility** — Structured responses and completeness checks.
+5. **Reviewer assignment board** — Reviewer workload and separation of duties.
+6. **Evaluation and scoring** — Criterion-level scores, rationale and advisory recommendations.
+7. **Funding decision register** — Selected, declined, waitlisted and information-request outcomes.
+8. **Award agreement workspace** — Versioned award terms, conditions and acceptance state.
+9. **Milestone reporting** — Recipient progress, outcomes and expenditure summaries.
+10. **Disbursement authorization** — Approved-report-linked internal authorization controls.
+11. **Grant impact intelligence** — Program outcomes and reporting coverage summaries.
+12. **Audit and governance** — Tenant roles, decisions and actor-attributed history.
+
+## Roadmap and production readiness
+The milestone descriptions above define delivered workflows. Potential future work includes grant-management system integrations, secure evidence storage, configurable retention, reporting exports, notification delivery, accessibility validation, observability and independent financial/security review. None is implied as complete by this gallery. The product is not an e-signature, legal contract or payment-processing service.
