@@ -75,6 +75,7 @@ budgetReforecastRouter.patch("/:organizationId/budget-reforecasts/:reforecastId/
  const p=reviewInput.safeParse(req.body);if(!p.success)return invalid(res,"VALIDATION_ERROR","Provide a valid finance decision, note and expected version");
  const organizationId=res.locals.organizationId,actor=new Types.ObjectId(req.actor!.id),item=await GrantBudgetReforecast.findOne({_id:req.params.reforecastId,organizationId,status:"program_approved"});
  if(!item)return invalid(res,"NOT_REVIEWABLE","Program-approved reforecast not found",404);
+ if(item.baseVersion!==p.data.expectedVersion)return invalid(res,"STALE_BUDGET_VERSION","Reforecast version is stale",409);
  if(item.preparedBy.toString()===actor.toString()||item.programReview?.actorId.toString()===actor.toString())return invalid(res,"SEGREGATION_OF_DUTIES","Finance reviewer must differ from preparer and program reviewer",403);
  const plan=await GrantBudgetPlan.findOne({_id:item.budgetPlanId,organizationId,currentVersion:item.baseVersion});
  if(!plan)return invalid(res,"STALE_BUDGET_VERSION","Budget plan changed after this reforecast was prepared",409);
